@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>グループホーム利用料 消込ツール</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📒%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+:root {
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f4ee;
+  --color-background-tertiary: #faf9f5;
+  --color-background-info: #e6f1fb;
+  --color-background-danger: #fcebeb;
+  --color-background-success: #eaf3de;
+  --color-background-warning: #faeeda;
+  --color-text-primary: #2c2c2a;
+  --color-text-secondary: #5f5e5a;
+  --color-text-tertiary: #888780;
+  --color-text-info: #185fa5;
+  --color-text-danger: #a32d2d;
+  --color-text-success: #3b6d11;
+  --color-text-warning: #854f0b;
+  --color-border-tertiary: rgba(0,0,0,0.15);
+  --color-border-secondary: rgba(0,0,0,0.3);
+  --color-border-primary: rgba(0,0,0,0.4);
+  --color-border-success: #97c459;
+  --color-border-danger: #f09595;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background-primary: #1f1f1d;
+    --color-background-secondary: #2a2a28;
+    --color-background-tertiary: #161614;
+    --color-background-info: #0c447c;
+    --color-background-danger: #501313;
+    --color-background-success: #173404;
+    --color-background-warning: #412402;
+    --color-text-primary: #e8e6dd;
+    --color-text-secondary: #b4b2a9;
+    --color-text-tertiary: #888780;
+    --color-text-info: #85b7eb;
+    --color-text-danger: #f09595;
+    --color-text-success: #c0dd97;
+    --color-text-warning: #fac775;
+    --color-border-tertiary: rgba(255,255,255,0.15);
+    --color-border-secondary: rgba(255,255,255,0.3);
+    --color-border-primary: rgba(255,255,255,0.4);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  font-family: var(--font-sans);
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+h1 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button { font-family: var(--font-sans); }
+input, textarea { font-family: var(--font-sans); }
+.pr-row { display: grid; grid-template-columns: 1.4fr 100px 100px 1fr 150px; gap: 8px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: center; font-size: 13px; }
+.pr-row.head { font-weight: 500; color: var(--color-text-secondary); font-size: 12px; border-bottom: 0.5px solid var(--color-border-secondary); padding: 6px 0; }
+.pr-pill { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; display: inline-block; }
+.pr-amt { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-btn { padding: 6px 12px; font-size: 12px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; border-radius: var(--border-radius-md); color: var(--color-text-primary); transition: background 0.1s; }
+.pr-btn:hover { background: var(--color-background-secondary); }
+.pr-btn.danger { border-color: var(--color-border-danger); color: var(--color-text-danger); }
+.pr-btn.primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.pr-stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+.pr-stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.pr-stat-value { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pr-up { border: 1px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 14px; text-align: center; cursor: pointer; transition: background 0.1s; }
+.pr-up:hover { background: var(--color-background-secondary); }
+.pr-up.loaded { border-style: solid; border-color: var(--color-border-success); background: var(--color-background-success); }
+.pr-filter { font-size: 12px; padding: 4px 12px; border-radius: 12px; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-primary); }
+.pr-filter.on { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.pr-empty { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 13px; }
+.pr-name { font-weight: 500; }
+.pr-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.pr-month-tab { padding: 6px 14px; font-size: 13px; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: transparent; border-radius: var(--border-radius-md); color: var(--color-text-primary); }
+.pr-month-tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.pr-actions { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+.pr-unmatch-card { border: 1px solid var(--color-border-danger); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-top: 1.5rem; background: var(--color-background-danger); }
+.pr-unmatch-card.empty { border-color: var(--color-border-tertiary); background: transparent; }
+.pr-unmatch-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-danger); }
+.pr-unmatch-card.empty .pr-unmatch-head { color: var(--color-text-secondary); font-weight: 400; }
+.pr-unmatch-badge { background: var(--color-text-danger); color: var(--color-background-primary); border-radius: 10px; padding: 1px 8px; font-size: 11px; font-weight: 500; }
+.pr-unmatch-row { padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+.pr-unmatch-row:last-child { border-bottom: none; }
+.pr-unmatch-row.resolved { opacity: 0.55; }
+.pr-unmatch-top { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; }
+.pr-form { margin-top: 8px; padding: 10px; background: var(--color-background-primary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+.pr-form textarea { width: 100%; min-height: 60px; font-size: 13px; padding: 8px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); resize: vertical; box-sizing: border-box; color: var(--color-text-primary); background: var(--color-background-primary); }
+.pr-form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.pr-preset { font-size: 11px; padding: 4px 10px; border-radius: 10px; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); margin-right: 4px; margin-bottom: 4px; }
+.pr-preset:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.pr-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.pr-tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+@media (max-width: 700px) {
+  .pr-row { grid-template-columns: 1.2fr 80px 80px; gap: 6px; }
+  .pr-row > div:nth-child(4), .pr-row > div:nth-child(5) { grid-column: 1 / -1; }
+  .pr-stat-value { font-size: 18px; }
+  h1 { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><i class="ti ti-clipboard-list" aria-hidden="true"></i> グループホーム利用料 消込ツール</h1>
+
+<div class="pr-tabs">
+  <span style="font-size: 12px; color: var(--color-text-secondary); margin-right: 4px;">対象月:</span>
+  <div id="month-tabs" style="display: flex; gap: 4px; flex: 1; flex-wrap: wrap;"></div>
+  <button class="pr-btn danger" onclick="resetAll()"><i class="ti ti-trash" aria-hidden="true"></i> 全リセット</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1rem;">
+  <div class="pr-stat"><div class="pr-stat-label">請求</div><div class="pr-stat-value" id="s-total">—</div></div>
+  <div class="pr-stat"><div class="pr-stat-label">振込(自動)</div><div class="pr-stat-value" id="s-auto" style="color: var(--color-text-success);">—</div></div>
+  <div class="pr-stat"><div class="pr-stat-label">振込(手動)</div><div class="pr-stat-value" id="s-manual" style="color: var(--color-text-success);">—</div></div>
+  <div class="pr-stat"><div class="pr-stat-label">現金</div><div class="pr-stat-value" id="s-cash" style="color: var(--color-text-info);">—</div></div>
+  <div class="pr-stat"><div class="pr-stat-label">未入金</div><div class="pr-stat-value" id="s-unpaid" style="color: var(--color-text-danger);">—</div></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem;">
+  <div class="pr-up" id="up-billing" onclick="document.getElementById('f-billing').click()">
+    <i class="ti ti-file-spreadsheet" style="font-size: 22px;" aria-hidden="true"></i>
+    <div style="font-size: 13px; font-weight: 500; margin-top: 4px;">請求CSV/xlsx</div>
+    <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">対象月は自動判定</div>
+    <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;" id="st-billing">未読み込み</div>
+    <input type="file" id="f-billing" accept=".csv,.xlsx,.xls" style="display:none" onchange="loadBilling(event)">
+  </div>
+  <div class="pr-up" id="up-bank" onclick="document.getElementById('f-bank').click()">
+    <i class="ti ti-building-bank" style="font-size: 22px;" aria-hidden="true"></i>
+    <div style="font-size: 13px; font-weight: 500; margin-top: 4px;">埼玉懸信金 入金CSV</div>
+    <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;">入金日から自動振り分け</div>
+    <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 4px;" id="st-bank">未読み込み</div>
+    <input type="file" id="f-bank" accept=".csv" style="display:none" onchange="loadBank(event)">
+  </div>
+</div>
+
+<div class="pr-toolbar">
+  <button class="pr-filter on" data-f="all" onclick="setFilter('all')">すべて</button>
+  <button class="pr-filter" data-f="unpaid" onclick="setFilter('unpaid')">未入金のみ</button>
+  <button class="pr-filter" data-f="error" onclick="setFilter('error')">エラーのみ</button>
+  <div style="flex:1"></div>
+  <button class="pr-btn" onclick="exportCsv()"><i class="ti ti-download" aria-hidden="true"></i> CSV出力</button>
+  <button class="pr-btn" onclick="loadDemo()">デモデータ</button>
+</div>
+
+<div id="rows-area">
+  <div class="pr-empty">請求CSVを読み込むと、ヘッダーから対象月を自動判定してタブができます。<br>「デモデータ」ボタンで動作を試せます。</div>
+</div>
+
+<div id="unmatched-card" class="pr-unmatch-card empty">
+  <div class="pr-unmatch-head">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+    <span>未マッチの銀行入金</span>
+    <span id="unmatch-badge" class="pr-unmatch-badge" style="display:none">0</span>
+    <span style="flex:1"></span>
+    <span id="unmatch-toggle" style="font-size:11px;color:var(--color-text-secondary);cursor:pointer" onclick="toggleResolved()">処理済も表示</span>
+  </div>
+  <div id="unmatched-area"></div>
+</div>
+
+<div style="margin-top: 3rem; font-size: 11px; color: var(--color-text-tertiary); text-align: center;">
+  株式会社HOPE 内部利用 / データはこの端末のブラウザに保存されます
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+let store = JSON.parse(localStorage.getItem('pr-store-v4') || '{"months":{},"current":null,"resolvedUnmatched":{}}');
+if (!store.resolvedUnmatched) store.resolvedUnmatched = {};
+let filter = 'all';
+let showResolved = false;
+let editingKey = null;
+
+function save() { localStorage.setItem('pr-store-v4', JSON.stringify(store)); }
+function fmt(n) { return n == null ? '—' : '¥' + Number(n).toLocaleString(); }
+function pill(text, ramp) {
+  const map = {
+    green: ['var(--color-background-success)', 'var(--color-text-success)'],
+    red: ['var(--color-background-danger)', 'var(--color-text-danger)'],
+    amber: ['var(--color-background-warning)', 'var(--color-text-warning)'],
+    blue: ['var(--color-background-info)', 'var(--color-text-info)'],
+    gray: ['var(--color-background-secondary)', 'var(--color-text-secondary)'],
+  };
+  const [bg, fg] = map[ramp] || map.gray;
+  return '<span class="pr-pill" style="background:' + bg + ';color:' + fg + '">' + text + '</span>';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/[\\'"]/g, '\\$&');
+}
+
+function normalize(s) {
+  if (!s) return '';
+  return String(s).replace(/[\s\u3000　・\(\)（）]/g, '').toLowerCase();
+}
+function hiraToKata(s) { return s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)); }
+
+const NAME_TO_KANA = {
+  '打越百合花': 'ウチコシユリカ', '大泉遼真': 'オオイズミリョウマ', '大木利一': 'オオキトシカズ',
+  '大塚蒼空': 'オオツカソラ', '岡村哲郎': 'オカムラテツロウ', '儀間祥太郎': 'ギマショウタロウ',
+  '小林友和': 'コバヤシトモカズ', '齋藤美津江': 'サイトウミツエ', '佐藤正彦': 'サトウマサヒコ',
+  '鈴木輝生': 'スズキテルオ', '髙橋和彦': 'タカハシカズヒコ', '田川俊輝': 'タガワトシキ',
+  '徳重図南': 'トクシゲトナミ', '戸村修一': 'トムラシュウイチ', '戸村友香': 'トムラトモカ',
+  '中野由茄': 'ナカノユカ', '林仁也': 'ハヤシジンヤ', '平泉将人': 'ヒライズミマサト',
+  '藤崎賢志': 'フジサキケンジ', '布施広幸': 'フセヒロユキ', '前川光': 'マエカワヒカル',
+  '森川正康': 'モリカワマサヤス', '森武司': 'モリタケシ', '山本大貴': 'ヤマモトダイキ',
+};
+
+function nameToKana(name) {
+  const k = normalize(name).replace(/[a-z]/g, '');
+  return NAME_TO_KANA[k] || hiraToKata(normalize(name));
+}
+
+function nameMatches(billingName, bankName) {
+  const b = nameToKana(billingName);
+  const a = hiraToKata(normalize(bankName));
+  return a.includes(b) || b.includes(a);
+}
+
+function reiwaToYM(text) {
+  const m = text.match(/令和\s*(\d+)\s*年\s*(\d+)\s*月/);
+  if (!m) {
+    const m2 = text.match(/(\d{4})[年\-\/](\d{1,2})/);
+    if (m2) return m2[1] + '-' + String(m2[2]).padStart(2, '0');
+    return null;
+  }
+  const year = 2018 + parseInt(m[1]);
+  const month = String(parseInt(m[2])).padStart(2, '0');
+  return year + '-' + month;
+}
+
+function nextMonth(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function ymOfDate(dateStr) {
+  if (!dateStr) return null;
+  const m = dateStr.match(/(\d{4})[\/-]?(\d{1,2})[\/-]?(\d{1,2})/);
+  if (m) return m[1] + '-' + String(parseInt(m[2])).padStart(2, '0');
+  const m2 = dateStr.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m2) return m2[1] + '-' + m2[2];
+  return null;
+}
+
+function bankKey(b, ym) {
+  return ym + '|' + b.date + '|' + b.name + '|' + b.amount;
+}
+
+function getMonth(key) {
+  if (!store.months[key]) store.months[key] = { billing: [], bank: [], manual: {} };
+  return store.months[key];
+}
+
+function setCurrent(key) {
+  store.current = key;
+  save();
+  recompute();
+  renderTabs();
+}
+
+function renderTabs() {
+  const keys = Object.keys(store.months).sort();
+  const tabs = document.getElementById('month-tabs');
+  if (keys.length === 0) {
+    tabs.innerHTML = '<span style="font-size:12px;color:var(--color-text-tertiary)">月がありません</span>';
+    return;
+  }
+  tabs.innerHTML = keys.map(k =>
+    '<button class="pr-month-tab ' + (k === store.current ? 'active' : '') + '" onclick="setCurrent(\'' + k + '\')">' + k + '</button>'
+  ).join('');
+}
+
+function resetAll() {
+  if (!confirm('すべてのデータを消します。よろしいですか?')) return;
+  store = { months: {}, current: null, resolvedUnmatched: {} };
+  save();
+  renderTabs();
+  recompute();
+}
+
+function tryMatch(currentKey) {
+  const monthKeys = Object.keys(store.months).sort();
+  monthKeys.forEach(k => store.months[k].bank.forEach(b => b.usedBy = null));
+
+  const cur = store.months[currentKey];
+  if (!cur) return [];
+  const expectedBankYM = nextMonth(currentKey);
+
+  const rows = cur.billing.map(b => {
+    let matched = null, matchedFrom = null;
+
+    const allBank = [];
+    monthKeys.forEach(k => {
+      store.months[k].bank.forEach(banker => {
+        if (!banker.usedBy) allBank.push({ ...banker, _ref: banker, _bucket: k });
+      });
+    });
+
+    allBank.sort((x, y) => {
+      const xExpected = (x._bucket === expectedBankYM) ? 0 : 1;
+      const yExpected = (y._bucket === expectedBankYM) ? 0 : 1;
+      return xExpected - yExpected;
+    });
+
+    for (const banker of allBank) {
+      if (banker._ref.usedBy) continue;
+      if (nameMatches(b.name, banker.name) && banker.amount === b.amount) {
+        matched = banker;
+        banker._ref.usedBy = b.name + '@' + currentKey;
+        matchedFrom = banker._bucket;
+        break;
+      }
+    }
+
+    let wrongAmt = null;
+    if (!matched) {
+      for (const banker of allBank) {
+        if (banker._ref.usedBy) continue;
+        if (nameMatches(b.name, banker.name)) {
+          wrongAmt = banker;
+          banker._ref.usedBy = b.name + '@' + currentKey;
+          break;
+        }
+      }
+    }
+
+    let status, ramp, statusLabel, comment = '';
+    const manual = cur.manual[b.name];
+
+    if (matched) {
+      status = 'auto'; ramp = 'green'; statusLabel = '振込済(自動)';
+      const inDate = matched.date || '';
+      if (matchedFrom === expectedBankYM) {
+        comment = inDate ? inDate + ' 入金' : '';
+      } else {
+        comment = (inDate ? inDate + ' 入金 / ' : '') + matchedFrom + 'の振込で消込(本来は' + expectedBankYM + ')';
+        ramp = 'amber';
+        statusLabel = '振込済(月ズレ)';
+      }
+    } else if (wrongAmt) {
+      const diff = wrongAmt.amount - b.amount;
+      status = 'error'; ramp = 'amber'; statusLabel = '金額不一致';
+      comment = '入金 ' + fmt(wrongAmt.amount) + ' (差額 ' + (diff > 0 ? '+' : '') + diff.toLocaleString() + '円)';
+    } else if (manual === 'transfer') {
+      status = 'manual'; ramp = 'green'; statusLabel = '振込済(手動)';
+      comment = '明細確認済';
+    } else if (manual === 'cash') {
+      status = 'cash'; ramp = 'blue'; statusLabel = '現金回収済';
+    } else if (manual === 'skip') {
+      status = 'skip'; ramp = 'gray'; statusLabel = '対象外';
+    } else {
+      status = 'unpaid'; ramp = 'red'; statusLabel = '未入金';
+    }
+
+    return { ...b, status, ramp, statusLabel, comment, matched, matchedFrom };
+  });
+
+  return rows;
+}
+
+let currentRows = [];
+
+function recompute() {
+  if (!store.current) {
+    document.getElementById('rows-area').innerHTML = '<div class="pr-empty">請求CSVを読み込むと、対象月を自動判定してタブができます。<br>「デモデータ」ボタンで動作を試せます。</div>';
+    ['s-total','s-auto','s-manual','s-cash','s-unpaid'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('st-billing').textContent = '未読み込み';
+    document.getElementById('st-bank').textContent = '未読み込み';
+    document.getElementById('up-billing').classList.remove('loaded');
+    document.getElementById('up-bank').classList.remove('loaded');
+    renderUnmatched();
+    return;
+  }
+  const cur = getMonth(store.current);
+  const totalBank = Object.values(store.months).reduce((s, m) => s + m.bank.length, 0);
+  document.getElementById('st-billing').textContent = cur.billing.length > 0 ? cur.billing.length + '件読み込み済' : '未読み込み';
+  document.getElementById('st-bank').textContent = totalBank > 0 ? totalBank + '件 (全月合計)' : '未読み込み';
+  document.getElementById('up-billing').classList.toggle('loaded', cur.billing.length > 0);
+  document.getElementById('up-bank').classList.toggle('loaded', totalBank > 0);
+
+  currentRows = tryMatch(store.current);
+  render();
+  renderUnmatched();
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.pr-filter').forEach(el => el.classList.toggle('on', el.dataset.f === f));
+  render();
+}
+
+function setManual(name, val) {
+  const cur = getMonth(store.current);
+  if (!val) delete cur.manual[name]; else cur.manual[name] = val;
+  save();
+  recompute();
+}
+
+function startResolve(key) {
+  editingKey = key;
+  renderUnmatched();
+  setTimeout(() => {
+    const ta = document.getElementById('resolve-textarea');
+    if (ta) ta.focus();
+  }, 50);
+}
+
+function cancelResolve() {
+  editingKey = null;
+  renderUnmatched();
+}
+
+function applyPreset(text) {
+  const ta = document.getElementById('resolve-textarea');
+  if (ta) {
+    ta.value = text;
+    ta.focus();
+  }
+}
+
+function confirmResolve() {
+  const ta = document.getElementById('resolve-textarea');
+  if (!ta) return;
+  const reason = ta.value.trim();
+  if (!reason) {
+    ta.style.borderColor = 'var(--color-border-danger)';
+    ta.focus();
+    return;
+  }
+  store.resolvedUnmatched[editingKey] = {
+    reason,
+    resolvedAt: new Date().toISOString().slice(0, 10),
+  };
+  editingKey = null;
+  save();
+  renderUnmatched();
+}
+
+function unresolveUnmatched(key) {
+  if (!confirm('処理済を取り消しますか?')) return;
+  delete store.resolvedUnmatched[key];
+  save();
+  renderUnmatched();
+}
+
+function toggleResolved() {
+  showResolved = !showResolved;
+  document.getElementById('unmatch-toggle').textContent = showResolved ? '未処理のみ表示' : '処理済も表示';
+  renderUnmatched();
+}
+
+function render() {
+  const total = currentRows.length;
+  const auto = currentRows.filter(r => r.status === 'auto').length;
+  const manualTransfer = currentRows.filter(r => r.status === 'manual').length;
+  const cash = currentRows.filter(r => r.status === 'cash').length;
+  const unpaid = currentRows.filter(r => r.status === 'unpaid' || r.status === 'error').length;
+  document.getElementById('s-total').textContent = total || '—';
+  document.getElementById('s-auto').textContent = auto;
+  document.getElementById('s-manual').textContent = manualTransfer;
+  document.getElementById('s-cash').textContent = cash;
+  document.getElementById('s-unpaid').textContent = unpaid;
+
+  let visible = currentRows;
+  if (filter === 'unpaid') visible = currentRows.filter(r => r.status === 'unpaid');
+  if (filter === 'error') visible = currentRows.filter(r => r.status === 'error');
+
+  const area = document.getElementById('rows-area');
+  if (currentRows.length === 0) {
+    area.innerHTML = '<div class="pr-empty">請求CSVを読み込むと、対象月を自動判定してタブができます。<br>「デモデータ」ボタンで動作を試せます。</div>';
+    return;
+  }
+
+  let html = '<div class="pr-row head"><div>利用者 / コメント</div><div class="pr-amt">請求額</div><div class="pr-amt">入金額</div><div>状態</div><div style="text-align:right">操作</div></div>';
+  visible.forEach(r => {
+    const inAmt = r.matched ? fmt(r.matched.amount) : '—';
+    let action = '';
+    if (r.status === 'unpaid' || r.status === 'error') {
+      action =
+        '<button class="pr-btn" onclick="setManual(\'' + escapeAttr(r.name) + '\',\'transfer\')" title="銀行明細で確認した時"><i class="ti ti-building-bank" aria-hidden="true"></i> 振込</button>' +
+        '<button class="pr-btn" onclick="setManual(\'' + escapeAttr(r.name) + '\',\'cash\')" title="現金で受け取った時"><i class="ti ti-cash" aria-hidden="true"></i> 現金</button>';
+    } else if (r.status === 'manual' || r.status === 'cash') {
+      action = '<button class="pr-btn" onclick="setManual(\'' + escapeAttr(r.name) + '\',\'\')">取消</button>';
+    }
+    const subText = r.comment ? '<div class="pr-sub">' + escapeHtml(r.comment) + '</div>' : '<div class="pr-sub">' + escapeHtml(r.code || '') + '</div>';
+    html += '<div class="pr-row">' +
+      '<div><div class="pr-name">' + escapeHtml(r.name) + '</div>' + subText + '</div>' +
+      '<div class="pr-amt">' + fmt(r.amount) + '</div>' +
+      '<div class="pr-amt">' + inAmt + '</div>' +
+      '<div>' + pill(r.statusLabel, r.ramp) + '</div>' +
+      '<div class="pr-actions">' + action + '</div>' +
+      '</div>';
+  });
+  area.innerHTML = html;
+}
+
+function renderUnmatched() {
+  const allUnmatched = [];
+  Object.keys(store.months).forEach(k => {
+    store.months[k].bank.forEach(b => {
+      if (!b.usedBy) allUnmatched.push({ ...b, fromMonth: k, _key: bankKey(b, k) });
+    });
+  });
+
+  const unresolved = allUnmatched.filter(b => !store.resolvedUnmatched[b._key]);
+  const resolved = allUnmatched.filter(b => store.resolvedUnmatched[b._key]);
+
+  const card = document.getElementById('unmatched-card');
+  const badge = document.getElementById('unmatch-badge');
+  const toggle = document.getElementById('unmatch-toggle');
+
+  if (allUnmatched.length === 0) {
+    card.classList.add('empty');
+    badge.style.display = 'none';
+    toggle.style.display = 'none';
+    document.getElementById('unmatched-area').innerHTML = '<div style="font-size:12px;color:var(--color-text-secondary);padding:4px 0">未マッチなし</div>';
+    return;
+  }
+
+  toggle.style.display = resolved.length > 0 ? 'inline' : 'none';
+
+  if (unresolved.length > 0) {
+    card.classList.remove('empty');
+    badge.style.display = 'inline-block';
+    badge.textContent = unresolved.length + '件 要対応';
+  } else {
+    card.classList.add('empty');
+    badge.style.display = 'none';
+  }
+
+  const list = showResolved ? allUnmatched : unresolved;
+  if (list.length === 0) {
+    document.getElementById('unmatched-area').innerHTML = '<div style="font-size:12px;color:var(--color-text-secondary);padding:4px 0">表示する項目なし</div>';
+    return;
+  }
+
+  document.getElementById('unmatched-area').innerHTML = list.map(b => {
+    const r = store.resolvedUnmatched[b._key];
+    const cls = r ? 'pr-unmatch-row resolved' : 'pr-unmatch-row';
+    const isEditing = editingKey === b._key;
+    const keyAttr = escapeAttr(b._key);
+
+    let action;
+    if (r) {
+      action = '<button class="pr-btn" onclick="unresolveUnmatched(\'' + keyAttr + '\')">取消</button>';
+    } else if (isEditing) {
+      action = '<span style="font-size:11px;color:var(--color-text-secondary)">入力中</span>';
+    } else {
+      action = '<button class="pr-btn danger" onclick="startResolve(\'' + keyAttr + '\')"><i class="ti ti-check" aria-hidden="true"></i> 処理済にする</button>';
+    }
+
+    let extra = '';
+    if (r) {
+      extra = '<div style="margin-top:4px;color:var(--color-text-secondary)"><i class="ti ti-check" aria-hidden="true"></i> ' + escapeHtml(r.resolvedAt) + ': ' + escapeHtml(r.reason) + '</div>';
+    } else if (isEditing) {
+      extra =
+        '<div class="pr-form">' +
+          '<div style="margin-bottom:6px">' +
+            '<button class="pr-preset" onclick="applyPreset(\'本人に連絡し、不足分を追加集金しました\')">追加集金</button>' +
+            '<button class="pr-preset" onclick="applyPreset(\'過払い分を返金しました\')">返金</button>' +
+            '<button class="pr-preset" onclick="applyPreset(\'前月分の遅延入金として処理\')">遅延入金</button>' +
+            '<button class="pr-preset" onclick="applyPreset(\'別事業の入金のため対象外\')">対象外</button>' +
+          '</div>' +
+          '<textarea id="resolve-textarea" placeholder="どうやって帳尻を合わせたか入力してください"></textarea>' +
+          '<div class="pr-form-actions">' +
+            '<button class="pr-btn" onclick="cancelResolve()">キャンセル</button>' +
+            '<button class="pr-btn primary" onclick="confirmResolve()">記録する</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '<div class="' + cls + '">' +
+      '<div class="pr-unmatch-top">' +
+        '<div style="font-weight:500">' + escapeHtml(b.name) + ' <span style="font-weight:400;color:var(--color-text-secondary)">(入金月: ' + escapeHtml(b.fromMonth) + ' / ' + escapeHtml(b.date || '') + ')</span></div>' +
+        '<div style="font-weight:500;font-variant-numeric:tabular-nums">' + fmt(b.amount) + '</div>' +
+        '<div>' + action + '</div>' +
+      '</div>' +
+      extra +
+      '</div>';
+  }).join('');
+}
+
+function loadBilling(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(ev.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(ws, { header: 1 });
+
+      let detectedYM = null;
+      for (const row of json) {
+        for (const cell of row) {
+          if (typeof cell === 'string') {
+            const ym = reiwaToYM(cell);
+            if (ym) { detectedYM = ym; break; }
+          }
+        }
+        if (detectedYM) break;
+      }
+      if (!detectedYM) {
+        const t = new Date();
+        detectedYM = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
+        alert('対象月を判定できませんでした。今月(' + detectedYM + ')として扱います。');
+      }
+
+      const billing = [];
+      for (const row of json) {
+        const name = row.find((v, i) => typeof v === 'string' && v.length > 1 && i > 0 && i < 5 && !v.includes('項') && !v.includes('お客様'));
+        const code = row.find(v => typeof v === 'string' && /\(障\)/.test(v));
+        const amounts = row.filter(v => typeof v === 'number' && v > 1000 && v < 1000000);
+        if (name && code && amounts.length >= 3) {
+          billing.push({ name: name.replace(/\s/g, ''), code, amount: amounts[3] || amounts[amounts.length - 2] });
+        }
+      }
+
+      getMonth(detectedYM).billing = billing;
+      store.current = detectedYM;
+      save();
+      renderTabs();
+      recompute();
+    } catch (err) {
+      alert('読み込み失敗: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadBank(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      let text = '';
+      const buf = new Uint8Array(ev.target.result);
+      try {
+        text = new TextDecoder('shift-jis').decode(buf);
+        if (!/[ァ-ンー]/.test(text)) text = new TextDecoder('utf-8').decode(buf);
+      } catch (_) { text = new TextDecoder('utf-8').decode(buf); }
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      const byMonth = {};
+      for (const line of lines) {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        const amount = cols.map(c => parseInt(c.replace(/[¥,]/g, ''))).find(n => !isNaN(n) && n > 1000);
+        const name = cols.find(c => /[ァ-ンー]/.test(c) && c.length > 2);
+        const date = cols.find(c => /\d{4}[\/-]\d{1,2}/.test(c) || /^\d{8}$/.test(c));
+        if (amount && name) {
+          const ym = ymOfDate(date) || (store.current || (new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0')));
+          if (!byMonth[ym]) byMonth[ym] = [];
+          byMonth[ym].push({ name, amount, date: date || '', usedBy: null });
+        }
+      }
+      Object.keys(byMonth).forEach(ym => {
+        getMonth(ym).bank = (getMonth(ym).bank || []).filter(b => !b._fromCsv).concat(byMonth[ym].map(b => ({ ...b, _fromCsv: true })));
+      });
+      save();
+      renderTabs();
+      recompute();
+      const months = Object.keys(byMonth).sort();
+      const totalLoaded = Object.values(byMonth).reduce((s, a) => s + a.length, 0);
+      alert(totalLoaded + '件を' + months.length + 'ヶ月に振り分けました: ' + months.join(', '));
+    } catch (err) {
+      alert('読み込み失敗: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportCsv() {
+  if (currentRows.length === 0) return;
+  const header = ['利用者名', '受給者証番号', '請求額', '入金額', '状態', 'コメント'];
+  const lines = [header.join(',')];
+  currentRows.forEach(r => {
+    lines.push([r.name, r.code, r.amount, r.matched ? r.matched.amount : '', r.statusLabel, r.comment].join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '消込結果_' + store.current + '.csv';
+  a.click();
+}
+
+function loadDemo() {
+  store.months = {};
+  store.resolvedUnmatched = {};
+  store.months['2026-04'] = {
+    billing: [
+      { name: '打越百合花', code: '7000162029(障)', amount: 77720 },
+      { name: '大泉遼真', code: '1120957186(障)', amount: 83405 },
+      { name: '大木利一', code: '3000105704(障)', amount: 73605 },
+      { name: '岡村哲郎', code: '3000044556(障)', amount: 47500 },
+      { name: '儀間祥太郎', code: '1121212821(障)', amount: 64113 },
+      { name: '小林友和', code: '0010057263(障)', amount: 68350 },
+      { name: '齋藤美津江', code: '5500010615(障)', amount: 80300 },
+      { name: '鈴木輝生', code: '0010036812(障)', amount: 33500 },
+      { name: '髙橋和彦', code: '0000006023(障)', amount: 75950 },
+      { name: '前川光', code: '0000218255(障)', amount: 64100 },
+      { name: '戸村修一', code: '1122439050(障)', amount: 38129 },
+      { name: '戸村友香', code: '1122439068(障)', amount: 38129 },
+      { name: '中野由茄', code: '1122438300(障)', amount: 88960 },
+      { name: '山本大貴', code: '3000022560(障)', amount: 75150 },
+    ],
+    bank: [],
+    manual: { '岡村哲郎': 'cash' }
+  };
+  store.months['2026-05'] = {
+    billing: [],
+    bank: [
+      { name: 'ウチコシ ユリカ', amount: 77720, date: '2026/05/25', usedBy: null, _fromCsv: true },
+      { name: 'オオイズミ リョウマ', amount: 83405, date: '2026/05/25', usedBy: null, _fromCsv: true },
+      { name: 'オオキ トシカズ', amount: 73605, date: '2026/05/27', usedBy: null, _fromCsv: true },
+      { name: 'ギマ シヨウタロウ', amount: 64113, date: '2026/05/25', usedBy: null, _fromCsv: true },
+      { name: 'コバヤシ トモカズ', amount: 68350, date: '2026/05/30', usedBy: null, _fromCsv: true },
+      { name: 'スズキ テルオ', amount: 33500, date: '2026/05/25', usedBy: null, _fromCsv: true },
+      { name: 'タカハシ カズヒコ', amount: 75000, date: '2026/05/26', usedBy: null, _fromCsv: true },
+      { name: 'トムラ シユウイチ', amount: 38129, date: '2026/05/27', usedBy: null, _fromCsv: true },
+      { name: 'トムラ トモカ', amount: 38129, date: '2026/05/27', usedBy: null, _fromCsv: true },
+      { name: 'ナカノ ユカ', amount: 88960, date: '2026/05/25', usedBy: null, _fromCsv: true },
+      { name: 'ヤマモト ダイキ', amount: 75150, date: '2026/05/26', usedBy: null, _fromCsv: true },
+      { name: 'タナカ ジロウ', amount: 50000, date: '2026/05/28', usedBy: null, _fromCsv: true },
+    ],
+    manual: {}
+  };
+  store.months['2026-06'] = {
+    billing: [],
+    bank: [
+      { name: 'マエカワ ヒカル', amount: 64100, date: '2026/06/03', usedBy: null, _fromCsv: true },
+    ],
+    manual: {}
+  };
+  store.current = '2026-04';
+  save();
+  renderTabs();
+  recompute();
+}
+
+renderTabs();
+recompute();
+</script>
+</body>
+</html>
